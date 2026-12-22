@@ -9,6 +9,8 @@ import time
 from fastapi import FastAPI, Request, Response
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 
+from app.greeting import greeting
+
 VERSION = os.environ.get("APP_VERSION", "dev")
 
 REQUESTS = Counter("http_requests_total", "HTTP requests", ["method", "route", "code"])
@@ -68,4 +70,4 @@ def metrics() -> Response:
 @app.get("/hello/{name}")
 def hello(name: str) -> dict[str, str]:
     """An example. Replace it with your own routes."""
-    return {"message": f"Hello, {name}"}
+    return {"message": greeting(name)}
