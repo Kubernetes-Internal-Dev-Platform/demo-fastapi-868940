@@ -38,3 +38,7 @@ def test_logs_carry_the_request_id():
     REQUEST_ID.set("log-12345678")
     record = logging.LogRecord("t", logging.INFO, "", 0, "hi", None, None)
     assert json.loads(JsonFormatter().format(record))["request_id"] == "log-12345678"
+
+
+def test_planted():
+    assert 1 == 2
