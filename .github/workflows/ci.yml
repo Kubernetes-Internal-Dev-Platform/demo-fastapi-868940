@@ -1,0 +1,10 @@
+name: ci
+on:
+  push: {branches: [main]}
+  pull_request:
+permissions: {}
+jobs:
+  ci:
+    uses: hassanahsan843-pixel/Kubernetes-Internal-Developer-Platform-/.github/workflows/service-ci.yml@18c817b2e2a1e53ad53065764785339d0a9f03fd
+    permissions: {contents: read, packages: write, id-token: write}
+    with: {service: "demo-fastapi-868940", path: "."}

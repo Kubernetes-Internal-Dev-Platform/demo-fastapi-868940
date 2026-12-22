@@ -1,0 +1,7 @@
+# Who owns this service and how critical it is.
+name: demo-fastapi-868940
+description: "Created by the platform\u0027s end-to-end test"
+team: golden-868940
+tier: 3
+runtime: python
+template: fastapi

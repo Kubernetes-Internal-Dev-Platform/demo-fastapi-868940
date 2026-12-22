@@ -1,0 +1,8 @@
+# Written by the platform and used for upgrades. Do not edit.
+_commit: v1.0.0
+_src_path: https://github.com/hassanahsan843-pixel/Kubernetes-Internal-Developer-Platform-.git
+description: Created by the platform's end-to-end test
+service: demo-fastapi-868940
+team: golden-868940
+template: fastapi
+tier: 3
