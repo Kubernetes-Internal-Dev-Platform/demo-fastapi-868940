@@ -12,6 +12,7 @@ from contextvars import ContextVar
 from fastapi import FastAPI, Request, Response
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 
+from app.faults import strike
 from app.greeting import greeting
 
 VERSION = os.environ.get("APP_VERSION", "dev")
@@ -52,7 +53,8 @@ async def measure(request: Request, call_next):
     REQUEST_ID.set(request_id)
     code = 500  # An unhandled exception reaches the client as a 500.
     try:
-        response = await call_next(request)
+        broken = await strike(request.url.path)
+        response = Response(status_code=broken) if broken else await call_next(request)
         code = response.status_code
         response.headers["X-App-Version"] = VERSION
         response.headers["X-Request-ID"] = request_id
