@@ -11,21 +11,15 @@ from prometheus_client import Counter, Histogram
 from prometheus_client.exposition import choose_encoder
 from prometheus_client.registry import REGISTRY
 
-<<<<<<< before updating
+from app import telemetry
 from app.faults import strike
 from app.greeting import greeting
-
-VERSION = os.environ.get("APP_VERSION", "dev")
-REQUEST_ID: ContextVar[str] = ContextVar("request_id", default="")
-=======
-from app import telemetry
 from app.telemetry import REQUEST_ID, VERSION
 
 telemetry.start()
 log = logging.getLogger("app")
 QUIET = {"/metrics", "/livez", "/readyz", "/startupz"}
 METHODS = {"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"}
->>>>>>> after updating
 
 REQUESTS = Counter("http_requests_total", "HTTP requests", ["method", "route", "code"])
 LATENCY = Histogram("http_request_duration_seconds", "HTTP request duration", ["method", "route"])
@@ -38,33 +32,19 @@ app = FastAPI(title="demo-fastapi-868940", version=VERSION, telemetry=OWN)
 @app.middleware("http")
 async def measure(request: Request, call_next):
     if request.url.path in QUIET:
-        return await call_next(request)
+        broken = await strike(request.url.path)
+        return Response(status_code=broken) if broken else await call_next(request)
     # A caller can invent methods. Each one would otherwise become a new series.
     method = request.method if request.method in METHODS else "OTHER"
     # Reuse the caller's ID, so one request can be followed across services.
     given = request.headers.get("x-request-id", "")
     request_id = given if re.fullmatch(r"[A-Za-z0-9-]{8,64}", given) else uuid.uuid4().hex
     REQUEST_ID.set(request_id)
-<<<<<<< before updating
-    code = 500  # An unhandled exception reaches the client as a 500.
-    try:
-        broken = await strike(request.url.path)
-        response = Response(status_code=broken) if broken else await call_next(request)
-        code = response.status_code
-        response.headers["X-App-Version"] = VERSION
-        response.headers["X-Request-ID"] = request_id
-        return response
-    finally:
-        # Use the route template, not the raw path, to keep label values bounded.
-        route = getattr(request.scope.get("route"), "path", "unmatched")
-        if route not in {"/metrics", "/livez", "/readyz", "/startupz"}:
-            REQUESTS.labels(request.method, route, str(code)).inc()
-            LATENCY.labels(request.method, route).observe(time.perf_counter() - start)
-=======
     start, code = time.perf_counter(), 500  # An unhandled exception reaches the client as a 500.
     with telemetry.server_span(method, request.headers) as span:
         try:
-            response = await call_next(request)
+            broken = await strike(request.url.path)
+            response = Response(status_code=broken) if broken else await call_next(request)
             code = response.status_code
             response.headers["X-App-Version"] = VERSION
             response.headers["X-Request-ID"] = request_id
@@ -89,7 +69,6 @@ async def measure(request: Request, call_next):
                 log.error("%s %s answered %s", method, route, code)
             REQUESTS.labels(method, route, str(code)).inc(exemplar=example)
             LATENCY.labels(method, route).observe(seconds, exemplar=example)
->>>>>>> after updating
 
 
 @app.get("/livez")
