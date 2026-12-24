@@ -5,6 +5,6 @@ on:
 permissions: {}
 jobs:
   ci:
-    uses: hassanahsan843-pixel/Kubernetes-Internal-Developer-Platform-/.github/workflows/service-ci.yml@8c002135f314527c09f22d1d2a7f2d3eed0fed96
+    uses: hassanahsan843-pixel/Kubernetes-Internal-Developer-Platform-/.github/workflows/service-ci.yml@e7e3fdb39cf84eb0d6ad6d636d238d084d0f7a6e
     permissions: {contents: read, packages: write, id-token: write}
     with: {service: "demo-fastapi-868940", path: "."}
